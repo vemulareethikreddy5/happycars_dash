@@ -1,0 +1,12 @@
+node_modules/
+www/
+*.jks
+*.p12
+*.p8
+*.keystore
+*.mobileprovision
+*.ipa
+*.aab
+*.apk
+*.xcarchive
+ExportOptions.local.plist

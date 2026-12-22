@@ -1,0 +1,145 @@
+{
+  "_InstallApp-Dq36WwEG.js": {
+    "file": "_next/static/chunks/InstallApp-Dq36WwEG.js",
+    "name": "InstallApp",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "_framework-D_rUT4EX.js": {
+    "file": "_next/static/chunks/framework-D_rUT4EX.js",
+    "name": "framework",
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js"
+    ]
+  },
+  "_media-types-CQ64XBFj.js": {
+    "file": "_next/static/chunks/media-types-CQ64XBFj.js",
+    "name": "media-types"
+  },
+  "_rolldown-runtime-C60lm6uB.js": {
+    "file": "_next/static/chunks/rolldown-runtime-C60lm6uB.js",
+    "name": "rolldown-runtime"
+  },
+  "_typeof-1Eh2Abin.js": {
+    "file": "_next/static/chunks/typeof-1Eh2Abin.js",
+    "name": "typeof"
+  },
+  "lib/full-pdf.mjs": {
+    "file": "_next/static/chunks/full-pdf-B325UMe7.js",
+    "name": "full-pdf",
+    "src": "lib/full-pdf.mjs",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_media-types-CQ64XBFj.js"
+    ]
+  },
+  "node_modules/canvg/lib/index.es.js": {
+    "file": "_next/static/chunks/index.es-DvnFCAqv.js",
+    "name": "index.es",
+    "src": "node_modules/canvg/lib/index.es.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_typeof-1Eh2Abin.js"
+    ]
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "_next/static/chunks/purify.es-O3THDGaw.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/html2canvas/dist/html2canvas.js": {
+    "file": "_next/static/chunks/html2canvas-BhpmN5Pu.js",
+    "name": "html2canvas",
+    "src": "node_modules/html2canvas/dist/html2canvas.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js"
+    ]
+  },
+  "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js": {
+    "file": "_next/static/chunks/app-route-prefetch-policy-Cvg-F9f3.js",
+    "name": "app-route-prefetch-policy",
+    "src": "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "virtual:vinext-app-browser-entry"
+    ]
+  },
+  "node_modules/vinext/dist/shims/layout-segment-context.js": {
+    "file": "_next/static/chunks/layout-segment-context-BLLdKVZk.js",
+    "name": "layout-segment-context",
+    "src": "node_modules/vinext/dist/shims/layout-segment-context.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "virtual:vinext-app-browser-entry",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "node_modules/vinext/dist/shims/streamed-icons.js": {
+    "file": "_next/static/chunks/streamed-icons-D-TahkkG.js",
+    "name": "streamed-icons",
+    "src": "node_modules/vinext/dist/shims/streamed-icons.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ]
+  },
+  "ui/App.jsx": {
+    "file": "_next/static/chunks/App-CnVJZXz9.js",
+    "name": "App",
+    "src": "ui/App.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "virtual:vinext-app-browser-entry",
+      "_media-types-CQ64XBFj.js",
+      "_InstallApp-Dq36WwEG.js",
+      "_framework-D_rUT4EX.js"
+    ],
+    "dynamicImports": [
+      "lib/full-pdf.mjs",
+      "ui/invoice-pdf.js"
+    ]
+  },
+  "ui/invoice-pdf.js": {
+    "file": "_next/static/chunks/invoice-pdf-MnwtiEok.js",
+    "name": "invoice-pdf",
+    "src": "ui/invoice-pdf.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "virtual:vinext-app-browser-entry",
+      "_typeof-1Eh2Abin.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.js",
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/canvg/lib/index.es.js"
+    ]
+  },
+  "virtual:vinext-app-browser-entry": {
+    "file": "_next/static/chunks/index-Dy-DZqZe.js",
+    "name": "index",
+    "src": "virtual:vinext-app-browser-entry",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-C60lm6uB.js",
+      "_framework-D_rUT4EX.js"
+    ],
+    "dynamicImports": [
+      "node_modules/vinext/dist/shims/internal/app-route-prefetch-policy.js",
+      "virtual:vinext-app-browser-entry",
+      "node_modules/vinext/dist/shims/layout-segment-context.js",
+      "ui/App.jsx",
+      "node_modules/vinext/dist/shims/streamed-icons.js",
+      "_InstallApp-Dq36WwEG.js"
+    ]
+  }
+}

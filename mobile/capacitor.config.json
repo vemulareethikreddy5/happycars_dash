@@ -1,0 +1,8 @@
+{
+  "appId": "in.happycars.hyderabad.fleet",
+  "appName": "Happy Cars",
+  "webDir": "www",
+  "backgroundColor": "#F5F6FA",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

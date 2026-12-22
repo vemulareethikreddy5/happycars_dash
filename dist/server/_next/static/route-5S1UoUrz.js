@@ -1,0 +1,1 @@
+import{r as e}from"./mobile-links-B9HdJHm5.js";var t=`force-dynamic`;function n(t){let n=new URL(t.url),r=e(n.searchParams.get(`task`),n.searchParams.get(`space`));return new Response(null,{status:303,headers:{Location:r,"Cache-Control":`private, no-store`}})}export{n as GET,t as dynamic};

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F8C907" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Happy Cars · Fleet desk</title>
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img width="38" height="38" src="icon.png" alt="" />
+        <div><b>HappyCars</b><small>Hyderabad</small></div>
+      </header>
+      <section class="hero">
+        <div>
+          <h1>Fleet desk</h1>
+          <p>Madhapur</p>
+        </div>
+        <img src="fortuner.webp" alt="" width="178" />
+      </section>
+      <section class="card">
+        <div class="section-title">
+          <h2>Live workspace</h2>
+        </div>
+        <button class="primary" data-task="dashboard">Open dashboard</button>
+        <div class="grid">
+          <button data-task="new">New booking</button
+          ><button data-task="availability">Availability</button
+          ><button data-task="handover">Today’s pickups</button
+          ><button data-task="returns">Today’s returns</button>
+        </div>
+        <p id="status" role="status">
+          Sign in with your Happy Cars staff account.
+        </p>
+      </section>
+      <details class="card">
+        <summary>Quick return estimate</summary>
+        <p>
+          Use one booked package’s total and kilometre allowance. The final
+          invoice is saved in the fleet desk.
+        </p>
+        <form id="estimate" autocomplete="off">
+          <div class="grid">
+            <label
+              >Package total (₹)<input
+                name="base"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step=".01"
+                required /></label
+            ><label
+              >Included km<input
+                name="km"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                required
+            /></label>
+            <label
+              >Excess rate (₹/km)<input
+                name="extra"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step=".01"
+                required /></label
+            ><label
+              >Advance paid (₹)<input
+                name="advance"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step=".01"
+                value="0"
+                required
+            /></label>
+            <label
+              >Odometer out<input
+                name="out"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                required /></label
+            ><label
+              >Odometer in<input
+                name="into"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                required
+            /></label>
+          </div>
+          <button type="submit">Calculate estimate</button>
+        </form>
+        <output id="amount" aria-live="polite"></output>
+      </details>
+      <footer>
+        <span>Happy Cars Hyderabad · 1.2.0</span
+        ><button id="webdesk">Open fleet website</button
+        ><button id="logout">Sign out of fleet desk</button>
+      </footer>
+    </main>
+  </body>
+</html>

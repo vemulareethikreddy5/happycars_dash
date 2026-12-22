@@ -1,0 +1,38 @@
+{
+  "product": "Happy Cars Hyderabad",
+  "version": "1.2.0",
+  "workspace": "Live",
+  "date": "2026-12-22",
+  "siteVersion": 7,
+  "sourceCommit": "825feb2831d7428c508ff5fb6151de558b9d8203",
+  "website": "https://happy-cars-hyderabad-fleet.archedcrab.chatgpt.site/",
+  "visibility": "private",
+  "buildRuntime": {
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "entryPoint": "dist/server/index.js",
+    "assets": "dist/client",
+    "bindings": [
+      "DB",
+      "BUCKET"
+    ]
+  },
+  "checks": {
+    "webServerPassed": 16,
+    "mobileLauncherPassed": 2
+  },
+  "mobile": {
+    "version": "1.2.0",
+    "build": 12,
+    "packageId": "in.happycars.hyderabad.fleet",
+    "signed": false
+  },
+  "sourceFileCount": 263,
+  "synchronizedMobileFiles": 35,
+  "webBuildFiles": 104,
+  "serverBundle": "deploy/Happy_Cars_Worker.tar.gz",
+  "bundleSHA256": "abcc9558c7939ac9480e6b3aae845a9dbb0c458906939d36a0cff7aefad3fe2a",
+  "customerDataIncluded": false,
+  "privateUploadsIncluded": false,
+  "signingKeysIncluded": false
+}
