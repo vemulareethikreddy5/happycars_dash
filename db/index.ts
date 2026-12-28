@@ -1,13 +1,11 @@
-import { env } from "cloudflare:workers";
-import { drizzle } from "drizzle-orm/d1";
-import * as schema from "./schema";
+import { createMongoHandle } from "../lib/db-mongo.mjs";
 
 export function getDb() {
-  if (!env.DB) {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
     throw new Error(
-      "Cloudflare D1 binding `DB` is unavailable. Set the `d1` field in .openai/hosting.json to `DB` or let your control plane inject the real binding values before using the database."
+      "MONGODB_URI is unavailable. Set MONGODB_URI (and optionally MONGODB_DB) in your environment.",
     );
   }
-
-  return drizzle(env.DB, { schema });
+  return createMongoHandle(uri, process.env.MONGODB_DB || "happycars");
 }
