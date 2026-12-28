@@ -2428,7 +2428,8 @@ button.line:hover {
   .time-query input[type="datetime-local"],
   .form-content input,
   .form-content select,
-  .form-content textarea {
+  .form-content textarea,
+  .access-screen input {
     font-size: max(16px, 0.88rem);
   }
 }
@@ -2568,7 +2569,12 @@ button.line:hover {
 .receipt-notice { flex-wrap: wrap; }
 @media print { .capture-tools, .receipt-notice, .install-control { display: none !important; } }
 @media (display-mode: standalone) and (max-width: 700px) {
-  .topbar { padding-top: max(.4rem, env(safe-area-inset-top)); }
+  .topbar {
+    height: auto;
+    min-height: calc(54px + env(safe-area-inset-top));
+    padding-top: max(0.4rem, env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
 }
 
 .split-payments{grid-column:1/-1;min-width:0;margin:0;padding:12px;border:1px solid #dadce1;border-radius:12px}.split-payments legend{font-weight:650;padding:0 4px}.split-payments>strong{display:block;margin-top:8px}.split-payments .form-grid{margin-bottom:8px}
@@ -2617,3 +2623,28 @@ button.line:hover {
 .hc-video-filter .field {flex:0 1 180px}
 .attachments small[role=status] {overflow-wrap:anywhere;max-width:100%;font-size:.87rem}
 @media(max-width:600px){.hc-storage-summary,.hc-video-filter{margin-inline:.9rem}.hc-storage .hc-video{padding:.95rem}.hc-video-filter .field{flex:1 1 150px}.hc-confirm .btn{max-width:100%}}
+@keyframes hc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hc-spin,
+.btn .lucide-loader-circle {
+  animation: hc-spin 0.9s linear infinite;
+}
+.upload.uploading {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.upload-loader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #f5d873;
+  color: #6b5200;
+  font-size: 0.84rem;
+  font-weight: 560;
+}

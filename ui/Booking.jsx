@@ -9,6 +9,8 @@ import {
   CalendarPlus,
   ChevronLeft,
   Copy,
+  Pencil,
+  LoaderCircle,
 } from "lucide-react";
 import {
   useDesk,
@@ -55,6 +57,7 @@ import {
   CHARGES,
   METHODS,
   GEAR,
+  dateKey,
 } from "../lib/fleet.mjs";
 import { can } from "../lib/commands.mjs";
 
@@ -307,7 +310,9 @@ export function BookingDetail() {
     cust = customerOf(s, b),
     q = bill(b),
     canOp = (t) => can(user.role, t),
-    act = (t) => open(t, { id: b.id });
+    act = (t) => open(t, { id: b.id }),
+    editPricing = () =>
+      open("correct", { id: b.id, focus: "Package, price & discount" });
   return (
     <>
       <button className="back" onClick={() => go("bookings")}>
@@ -321,7 +326,14 @@ export function BookingDetail() {
             <Pill>{displayStatus(b, now)}</Pill>
             {(b.editedAt || cust.editedAt) && <Pill tone="grey">Edited</Pill>}
             {canOp("correct") && (
-              <Btn onClick={() => act("correct")}>Edit booking</Btn>
+              <>
+                <Btn onClick={() => act("correct")}>Edit booking</Btn>
+                {["Ongoing", "Completed"].includes(b.status) && (
+                  <Btn icon={Pencil} onClick={editPricing}>
+                    Edit pricing
+                  </Btn>
+                )}
+              </>
             )}
             {canOp("media") && canOp("paymentProof") && (
               <Btn onClick={() => act("fullExport")}>Export full PDF</Btn>
@@ -480,7 +492,16 @@ export function BookingDetail() {
           {b.returned && (
             <Panel
               title="Final invoice"
-              action={<PrintButton area="invoice" />}
+              action={
+                <div className="actions">
+                  {canOp("correct") && (
+                    <Btn icon={Pencil} onClick={editPricing}>
+                      Edit pricing
+                    </Btn>
+                  )}
+                  <PrintButton area="invoice" />
+                </div>
+              }
             >
               <Invoice b={b} />
             </Panel>
@@ -634,7 +655,16 @@ export function BookingDetail() {
         <>
           <Panel
             title={b.returned ? "Final invoice" : "Rental estimate"}
-            action={<PrintButton area="invoice" />}
+            action={
+              <div className="actions">
+                {canOp("correct") && (
+                  <Btn icon={Pencil} onClick={editPricing}>
+                    Edit pricing
+                  </Btn>
+                )}
+                <PrintButton area="invoice" />
+              </div>
+            }
           >
             <Invoice b={b} />
           </Panel>
@@ -677,7 +707,7 @@ export function BookingDetail() {
   );
 }
 function Handover({ b }) {
-  const { s, save, close, notice } = useDesk(),
+  const { s, now, save, close, notice } = useDesk(),
     c = carOf(s, b),
     cust = customerOf(s, b);
   const [hasVehicle, setVehicle] = useState(false),
@@ -699,6 +729,12 @@ function Handover({ b }) {
     >
       <h3>Customer documents & references</h3>
       <Attachments b={cust} kind="Customer document" allow />
+      {cust.expiry && cust.expiry < dateKey(now) && (
+        <div className="notice warn" role="status">
+          Customer licence expired on {cust.expiry}. Handover is still
+          permitted.
+        </div>
+      )}
       <Tick name="checked">Valid original licence checked</Tick>
       <div className="form-grid">
         <Input
@@ -1103,7 +1139,12 @@ export function BookingDialog() {
       ) : (
         <Form
           beforeFooter={
-            uploads.status && <small role="status">{uploads.status}</small>
+            uploads.status && (
+              <div className="upload-loader" role="status" aria-live="polite">
+                <LoaderCircle size={16} className="hc-spin" />
+                <span>{uploads.status}</span>
+              </div>
+            )
           }
           submit={
             uploads.status

@@ -16,6 +16,11 @@ import {
   MapPin,
 } from "lucide-react";
 import {
+  pendingRequest,
+  clearRequest,
+  privateJSON,
+} from "../lib/client-requests.mjs";
+import {
   money,
   fmt,
   groupName,
@@ -255,6 +260,35 @@ export function Form({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const desk = useDesk();
+  async function clearPreviousSave() {
+    setBusy(true);
+    try {
+      const p = await pendingRequest(desk.requestScope);
+      if (!p?.token) {
+        setError("");
+        return;
+      }
+      const out = await privateJSON(
+        "/api/receipts?" +
+          new URLSearchParams({ space: desk.space, reference: p.token }),
+      );
+      if (out.status === "unconfirmed") {
+        await privateJSON("/api/receipts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ space: desk.space, reference: p.token }),
+        });
+      }
+      await clearRequest(desk.requestScope, p.token);
+      await desk.sync();
+      setError("");
+      desk.notice("Previous save resolved · you can save now");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <form
       className="drawer-form"
@@ -279,6 +313,19 @@ export function Form({
         {error && (
           <p role="alert" className="form-error">
             {error}
+            {error.includes("previous save") && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="text-btn"
+                  disabled={busy}
+                  onClick={clearPreviousSave}
+                >
+                  Clear previous save
+                </button>
+              </>
+            )}
           </p>
         )}
         <div className="actions">

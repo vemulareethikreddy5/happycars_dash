@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
-import { Camera, Video, FileText, Upload } from "lucide-react";
+import { Camera, Video, FileText, Upload, LoaderCircle } from "lucide-react";
 import { saveAndUpload } from "../lib/upload-batch.mjs";
 export { documentJobs, proofJobs } from "../lib/upload-batch.mjs";
 import { useDesk } from "./core";
@@ -8,7 +8,9 @@ import { privateJSON, runConfirmed } from "../lib/client-requests.mjs";
 import { VideoRow } from "./Videos";
 import { sendVideo } from "../lib/video-client.mjs";
 import { digest } from "../lib/fingerprint.mjs";
+import { fmt } from "../lib/fleet.mjs";
 import {
+  MB,
   isVideo,
   fileSize,
   fileProblem,
@@ -16,6 +18,46 @@ import {
   evidenceType,
   acceptedFiles,
 } from "../lib/media-types.mjs";
+
+const VERCEL_SAFE_UPLOAD = 4 * MB;
+
+async function compressImageIfNeeded(file) {
+  const mime = evidenceType(file);
+  if (
+    !mime?.startsWith("image/") ||
+    file.size <= 3.5 * MB ||
+    typeof document === "undefined"
+  ) {
+    return file;
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const maxDim = 2400;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85),
+    );
+    canvas.width = canvas.height = 0;
+    if (!blob || blob.size >= file.size) return file;
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
+    return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 async function uploadOne(
   { space, requestScope, accept },
@@ -32,12 +74,20 @@ async function uploadOne(
     );
     return;
   }
-  const sha = await digest(await file.arrayBuffer());
+  const readyFile = await compressImageIfNeeded(file);
+  if (readyFile.size > VERCEL_SAFE_UPLOAD) {
+    const err = Error(
+      "This file is larger than 4 MB. Please choose a smaller PDF or photo.",
+    );
+    err.definitive = true;
+    throw err;
+  }
+  const sha = await digest(await readyFile.arrayBuffer());
   const identity = {
     booking,
     kind,
     paymentId,
-    name: file.name,
+    name: readyFile.name,
     sha,
   };
   const data = await runConfirmed(
@@ -51,7 +101,7 @@ async function uploadOne(
         booking,
         kind,
         paymentId,
-        file,
+        file: readyFile,
         token,
       }))
         body.set(k, v);
@@ -91,7 +141,7 @@ export function Attachments({ b, kind, allow = false, paymentId = "" }) {
     try {
       while (queue.current.length) {
         const file = queue.current[0];
-        setProgress("Uploading " + file.name + "…");
+        setProgress("Preparing " + file.name + "…");
         await uploadOne(
           { space, requestScope, accept },
           { booking: b.id, kind, paymentId, file },
@@ -116,7 +166,7 @@ export function Attachments({ b, kind, allow = false, paymentId = "" }) {
   }
   function picker(label, Icon, acceptTypes, capture) {
     return (
-      <label className="upload">
+      <label className={"upload" + (progress ? " uploading" : "")}>
         <Icon size={15} />
         {label}
         <input
@@ -206,11 +256,20 @@ export function Attachments({ b, kind, allow = false, paymentId = "" }) {
           )}
         </div>
       )}
-      {(progress || saved > 0) && (
-        <small role="status">
-          {saved} file{saved === 1 ? "" : "s"} confirmed
-          {progress ? " · " + progress : ""}
-        </small>
+      {progress ? (
+        <div className="upload-loader" role="status" aria-live="polite">
+          <LoaderCircle size={16} className="hc-spin" />
+          <span>
+            {progress}
+            {saved > 0 ? ` (${saved} saved)` : ""}
+          </span>
+        </div>
+      ) : (
+        saved > 0 && (
+          <small role="status">
+            {saved} file{saved === 1 ? "" : "s"} confirmed
+          </small>
+        )
       )}
       {err && retry && !progress && (
         <button type="button" className="text-btn" onClick={() => upload()}>
@@ -311,5 +370,11 @@ export function useFileQueue() {
       setStatus,
     );
   }
-  return { commit, status };
+  function skipRemaining() {
+    const savedId = pending.current?.result?.id || null;
+    pending.current = null;
+    setStatus("");
+    return savedId;
+  }
+  return { commit, status, skipRemaining };
 }

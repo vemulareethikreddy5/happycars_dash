@@ -2,7 +2,12 @@
 import { FilePicker, documentJobs, proofJobs, useFileQueue } from "./Files";
 import PaymentLines from "./PaymentLines";
 import React, { useState } from "react";
-import { Check, Plus, Search, CarFront, UserRound } from "lucide-react";
+import { Check, Plus, Search, CarFront, UserRound, LoaderCircle } from "lucide-react";
+import {
+  pendingRequest,
+  clearRequest,
+  privateJSON,
+} from "../lib/client-requests.mjs";
 import {
   useDesk,
   Drawer,
@@ -20,6 +25,7 @@ import {
   METHODS,
   inIST,
   fromIST,
+  dateKey,
   fmt,
   money,
   groupName,
@@ -37,7 +43,8 @@ const newCustomer = {
   checked: false,
 };
 export default function NewBooking() {
-  const { s, space, now, modal, save, go, close, notice } = useDesk();
+  const { s, space, now, modal, save, sync, go, close, notice, requestScope } =
+    useDesk();
   const startVal =
     modal.start || new Date(Math.ceil(now / 900000) * 900000).toISOString();
   const baseCar = modal.carId ? find(s.cars, modal.carId) : null;
@@ -71,6 +78,40 @@ export default function NewBooking() {
     [search, setSearch] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+
+  async function clearPreviousSave() {
+    setBusy(true);
+    try {
+      const p = await pendingRequest(requestScope);
+      if (!p?.token) {
+        setError("");
+        return;
+      }
+      const out = await privateJSON(
+        "/api/receipts?" +
+          new URLSearchParams({ space, reference: p.token }),
+      );
+      if (out.status === "unconfirmed") {
+        await privateJSON("/api/receipts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ space, reference: p.token }),
+        });
+      }
+      await clearRequest(requestScope, p.token);
+      await sync();
+      setError("");
+      notice(
+        out.status === "confirmed"
+          ? "Previous save confirmed · you can submit now"
+          : "Previous unsaved request cleared · tap Confirm reservation again",
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const upd = (k, val) => setV((old) => ({ ...old, [k]: val }));
   const cust = (k, val) =>
     setV((old) => ({ ...old, customer: { ...old.customer, [k]: val } }));
@@ -278,6 +319,12 @@ export default function NewBooking() {
                   >
                     Valid original licence checked
                   </Tick>
+                  {v.customer.expiry && v.customer.expiry < dateKey(now) && (
+                    <div className="notice warn wide" role="status">
+                      Licence expiry date ({v.customer.expiry}) has passed. You
+                      can still save and continue.
+                    </div>
+                  )}
                 </div>
               ) : (
                 <>
@@ -610,20 +657,56 @@ export default function NewBooking() {
           )}
         </div>
         <footer>
-          {uploads.status && <small role="status">{uploads.status}</small>}
+          {uploads.status && (
+            <div className="upload-loader" role="status" aria-live="polite">
+              <LoaderCircle size={16} className="hc-spin" />
+              <span>{uploads.status}</span>
+            </div>
+          )}
           {error && (
             <p role="alert" className="form-error">
               {error}
+              {error.includes("previous save") && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    className="text-btn"
+                    disabled={busy}
+                    onClick={clearPreviousSave}
+                  >
+                    Clear previous save &amp; retry
+                  </button>
+                </>
+              )}
             </p>
           )}
           <div className="actions">
+            {uploads.status ? (
+              <Btn
+                disabled={busy}
+                onClick={() => {
+                  const savedId = uploads.skipRemaining();
+                  if (savedId) go("booking/" + savedId);
+                  else close();
+                }}
+              >
+                Skip &amp; open booking
+              </Btn>
+            ) : (
+              <Btn
+                disabled={busy}
+                onClick={() => (step ? setStep(step - 1) : close())}
+              >
+                {step ? "Back" : "Cancel"}
+              </Btn>
+            )}
             <Btn
-              disabled={busy || !!uploads.status}
-              onClick={() => (step ? setStep(step - 1) : close())}
+              type="submit"
+              kind="primary"
+              disabled={busy}
+              icon={busy ? LoaderCircle : undefined}
             >
-              {step ? "Back" : "Cancel"}
-            </Btn>
-            <Btn type="submit" kind="primary" disabled={busy}>
               {uploads.status
                 ? busy
                   ? "Uploading…"

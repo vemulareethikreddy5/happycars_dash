@@ -17,6 +17,7 @@ import {
   ChevronRight,
   ListChecks,
   LogOut,
+  LoaderCircle,
 } from "lucide-react";
 import {
   useDesk,
@@ -917,7 +918,8 @@ export function AdminDialog() {
     staff: modal.person ? "Edit staff role" : "Add staff role",
     templates: "Choose a booking",
   };
-  if (t === "customerDetail")
+  if (t === "customerDetail") {
+    if (!customer) return null;
     return (
       <Drawer title={titles[t]} sub="Customer profile" onClose={close}>
         <div className="form-content">
@@ -958,6 +960,7 @@ export function AdminDialog() {
         </div>
       </Drawer>
     );
+  }
   if (t === "templates")
     return (
       <Drawer title={titles[t]} sub="WhatsApp templates" onClose={close}>
@@ -989,7 +992,12 @@ export function AdminDialog() {
     >
       <Form
         beforeFooter={
-          uploads.status && <small role="status">{uploads.status}</small>
+          uploads.status && (
+            <div className="upload-loader" role="status" aria-live="polite">
+              <LoaderCircle size={16} className="hc-spin" />
+              <span>{uploads.status}</span>
+            </div>
+          )
         }
         submit={
           uploads.status
@@ -1107,6 +1115,12 @@ export function AdminDialog() {
               name="expiry"
               defaultValue={customer?.expiry}
             />
+            {customer?.expiry && customer.expiry < dateKey(now) && (
+              <div className="notice warn wide" role="status">
+                Licence expiry date ({customer.expiry}) has passed. Saving is
+                still permitted.
+              </div>
+            )}
             {(customer?.media || []).map((m, i) => (
               <div className="hc-files" key={m.id}>
                 <Input
