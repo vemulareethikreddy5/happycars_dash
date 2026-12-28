@@ -1,7 +1,7 @@
-import { env } from "cloudflare:workers";
 import { actor, database, respond, failure } from "../../../lib/access";
 import { readState } from "../../../lib/storage.mjs";
 import { FleetError } from "../../../lib/commands.mjs";
+const env = process.env;
 export const dynamic = "force-dynamic";
 export async function GET(req) {
   try {
