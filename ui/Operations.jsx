@@ -645,13 +645,22 @@ export function Others() {
         <>
           <Team />
           <div className="panel-action">
-            <a
+            <button
+              type="button"
               className="btn secondary"
-              href="/signout-with-chatgpt?return_to=%2F"
-              target="_top"
+              onClick={async () => {
+                document.documentElement.classList.add("fleet-transition");
+                try {
+                  localStorage.setItem("hc-signout-event", crypto.randomUUID());
+                } catch {}
+                try {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                } catch {}
+                window.location.href = "/";
+              }}
             >
               <LogOut size={16} /> Sign out
-            </a>
+            </button>
           </div>
         </>
       )}

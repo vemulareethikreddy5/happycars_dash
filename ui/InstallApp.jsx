@@ -27,7 +27,10 @@ export function MobileLifecycle() {
       } else document.documentElement.classList.remove("fleet-transition");
     };
     function sendSignOut(e) {
-      if (!e.target.closest?.('a[href^="/signout-with-chatgpt"]')) return;
+      if (
+        !e.target.closest?.('a[href^="/signout-with-chatgpt"], button[data-signout]')
+      )
+        return;
       hidePrivate();
       try {
         localStorage.setItem("hc-signout-event", crypto.randomUUID());
