@@ -12,6 +12,7 @@ import {
   mongoDeleteStaff,
   mongoUpsertStaff,
 } from "../../../lib/db-mongo-client.mjs";
+import { mongoSetStaffPassword } from "../../../lib/db-mongo.mjs";
 export const dynamic = "force-dynamic";
 async function roles(req) {
   const user = await actor(req.headers);
@@ -68,8 +69,12 @@ export async function POST(req) {
           .bind(email)
           .run();
     } else {
-      if (db.isMongo) await mongoUpsertStaff(db, email, name, v.role);
-      else
+      if (db.isMongo) {
+        await mongoUpsertStaff(db, email, name, v.role);
+        if (db.direct && v.password) {
+          await mongoSetStaffPassword(db, email, v.password);
+        }
+      } else
         await db
           .prepare(
             "INSERT INTO fleet_staff(email,name,role) VALUES(?,?,?) ON CONFLICT(email) DO UPDATE SET name=excluded.name,role=excluded.role WHERE fleet_staff.role<>'Owner'",

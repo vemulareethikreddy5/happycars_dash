@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { actor } from "../../../lib/access";
 import { NONCE, callbackAddress } from "../../../lib/mobile-links.mjs";
+import LoginForm from "../../../components/LoginForm";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Return to the mobile app · Happy Cars Hyderabad",
@@ -18,24 +19,20 @@ export default async function Connect({ searchParams }) {
   try {
     await actor(await headers());
   } catch (error) {
-    const path = "/mobile/connect?state=" + state;
+    const path = "/mobile/connect?state=" + encodeURIComponent(state);
+    if (error.status === 401) {
+      return (
+        <LoginForm
+          heading="Private fleet desk"
+          subtitle="Sign in with your username or email to connect the staff app."
+          returnTo={path}
+        />
+      );
+    }
     return (
       <main className="access-screen">
         <h1>Private fleet desk</h1>
-        <p>
-          {error.status === 403
-            ? error.message
-            : "Sign in to connect the staff app."}
-        </p>
-        {error.status === 401 && (
-          <a
-            target="_top"
-            className="btn primary"
-            href={"/signin-with-chatgpt?return_to=" + encodeURIComponent(path)}
-          >
-            Sign in with ChatGPT
-          </a>
-        )}
+        <p>{error.message}</p>
       </main>
     );
   }
