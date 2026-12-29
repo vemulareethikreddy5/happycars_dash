@@ -367,6 +367,121 @@ test("handover and return are available to all roles except Accounts", () => {
   assert.equal(can("Accounts", "return"), false);
 });
 
+test("allows past return dates with older odometer and multiple bookings on the same vehicle", async () => {
+  const db = memoryDb();
+  const owner = { role: "Owner", name: "Madhapur Owner", email: "owner@happycars.in" };
+  try {
+    const initial = await readState(db, "live");
+    const innova = initial.state.cars.find((c) => c.id === "innova");
+    await commitCommand(
+      db,
+      "live",
+      "car",
+      { ...innova, carId: innova.id, plate: "TS09HC7777", odo: 30000 },
+      owner,
+      crypto.randomUUID(),
+    );
+    await commitCommand(
+      db,
+      "live",
+      "rate",
+      { ...innova.rates[0], carId: innova.id, rateId: "r24", activate: true },
+      owner,
+      crypto.randomUUID(),
+    );
+
+    const pastStart = new Date(Date.now() - 5 * DAY).toISOString();
+    const pastEnd = new Date(Date.now() - 3 * DAY).toISOString();
+    const pastRes = await commitCommand(
+      db,
+      "live",
+      "reserve",
+      {
+        carId: innova.id,
+        rateId: "r24",
+        start: pastStart,
+        end: pastEnd,
+        newCustomer: { name: "Past Renter" },
+        advance: 1500,
+      },
+      owner,
+      crypto.randomUUID(),
+    );
+    await commitCommand(
+      db,
+      "live",
+      "handover",
+      {
+        bookingId: pastRes.result.id,
+        items: [],
+        odo: 20000,
+        fuelRangeKm: 300,
+        ack: "Past Renter",
+      },
+      owner,
+      crypto.randomUUID(),
+    );
+
+    // Concurrent booking + handover on the same vehicle while pastRes is Ongoing
+    const activeRes = await commitCommand(
+      db,
+      "live",
+      "reserve",
+      {
+        carId: innova.id,
+        rateId: "r24",
+        start: new Date(Date.now() - DAY).toISOString(),
+        end: new Date(Date.now() + DAY).toISOString(),
+        newCustomer: { name: "Current Renter" },
+      },
+      owner,
+      crypto.randomUUID(),
+    );
+    await commitCommand(
+      db,
+      "live",
+      "handover",
+      {
+        bookingId: activeRes.result.id,
+        items: [],
+        odo: 30000,
+        fuelRangeKm: 350,
+        ack: "Current Renter",
+      },
+      owner,
+      crypto.randomUUID(),
+    );
+
+    await commitCommand(
+      db,
+      "live",
+      "return",
+      {
+        bookingId: pastRes.result.id,
+        odo: 20250,
+        fuelRangeKm: 180,
+        ack: "Past Renter",
+      },
+      owner,
+      crypto.randomUUID(),
+    );
+
+    const snap = await readState(db, "live");
+    const car = snap.state.cars.find((c) => c.id === innova.id);
+    assert.equal(car.odo, 30000);
+    assert.equal(
+      snap.state.bookings.find((b) => b.id === pastRes.result.id).status,
+      "Completed",
+    );
+    assert.equal(
+      snap.state.bookings.find((b) => b.id === activeRes.result.id).status,
+      "Ongoing",
+    );
+  } finally {
+    db.close();
+  }
+});
+
 test("definitive 413/4xx errors clear pending request so user is never stuck", async () => {
   const scope = "live/test@happycars.in";
   await assert.rejects(

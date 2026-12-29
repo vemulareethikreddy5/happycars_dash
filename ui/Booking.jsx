@@ -709,7 +709,9 @@ export function BookingDetail() {
 function Handover({ b }) {
   const { s, now, save, close, notice } = useDesk(),
     c = carOf(s, b),
-    cust = customerOf(s, b);
+    cust = customerOf(s, b),
+    q = bill(b),
+    pastBooking = Date.parse(b.end) <= now;
   const [hasVehicle, setVehicle] = useState(false),
     [customItems, setCustomItems] = useState([]);
   return (
@@ -727,6 +729,20 @@ function Handover({ b }) {
         notice("Handover saved · vehicle on trip");
       }}
     >
+      <section className="quote-box">
+        <h4>Rental &amp; advance</h4>
+        <Facts
+          entries={[
+            ["Estimated rental total", money(q.total)],
+            ["Rental advance paid", money(q.paid)],
+            [
+              q.due < 0 ? "Rental credit" : "Balance due",
+              money(Math.abs(q.due)),
+            ],
+            ["Refundable security held", money(q.deposit)],
+          ]}
+        />
+      </section>
       <h3>Customer documents & references</h3>
       <Attachments b={cust} kind="Customer document" allow />
       {cust.expiry && cust.expiry < dateKey(now) && (
@@ -786,7 +802,7 @@ function Handover({ b }) {
           name="odo"
           label="Odometer out (km)"
           type="number"
-          min={c.odo}
+          min={pastBooking ? 0 : c.odo}
           defaultValue={c.odo}
           required
         />
@@ -841,6 +857,7 @@ function ReturnCar({ b }) {
   const [pricing, setPricing] = useState(previous);
   const [odo, setOdo] = useState(""),
     [charges, setCharges] = useState({});
+  const q = bill(b);
   const draft = { odo: Number(odo || b.handover.odo), charges };
   return (
     <Form
@@ -858,6 +875,15 @@ function ReturnCar({ b }) {
         notice("Return posted · invoice saved");
       }}
     >
+      <section className="quote-box">
+        <h4>Rental advance &amp; security</h4>
+        <Facts
+          entries={[
+            ["Rental advance paid", money(q.paid)],
+            ["Refundable security held", money(q.deposit)],
+          ]}
+        />
+      </section>
       <h3>Return inspection</h3>
       <div className="form-grid">
         <Input
